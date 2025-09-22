@@ -1,0 +1,151 @@
+version: "3.9"
+
+# =========================
+# CLUSTER: PostgreSQL + repmgr + Pgpool + pgAdmin
+# Topología:
+#   - pg-0: primario esperado
+#   - pg-1/pg-2: standbys
+#   - pgpool: único endpoint para clientes (balanceo lecturas / failover)
+#   - pgadmin: UI opcional
+# =========================
+
+services:
+  # ======== PRIMARY (pg-0) ========
+  pg-0:
+    image: ${IMG_REPMGR}
+    container_name: pg-0
+    restart: unless-stopped
+    environment:
+      # Usuarios/DB app
+      - POSTGRESQL_POSTGRES_PASSWORD=${POSTGRESQL_POSTGRES_PASSWORD}
+      - POSTGRESQL_USERNAME=${POSTGRESQL_USERNAME}
+      - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
+      - POSTGRESQL_DATABASE=${POSTGRESQL_DATABASE}
+      # repmgr
+      - REPMGR_PASSWORD=${REPMGR_PASSWORD}
+      - REPMGR_PRIMARY_HOST=pg-0
+      - REPMGR_NODE_NAME=pg-0
+      - REPMGR_NODE_NETWORK_NAME=pg-0
+      - REPMGR_PARTNER_NODES=pg-0,pg-1,pg-2
+      - REPMGRD_ENABLED=yes   # failover automático
+    volumes:
+      - pgdata_pg0:/bitnami/postgresql
+    networks: [cluster_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRESQL_USERNAME} -d ${POSTGRESQL_DATABASE} -h localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # ======== STANDBY 1 (pg-1) ========
+  pg-1:
+    image: ${IMG_REPMGR}
+    container_name: pg-1
+    restart: unless-stopped
+    depends_on:
+      pg-0:
+        condition: service_healthy
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=${POSTGRESQL_POSTGRES_PASSWORD}
+      - POSTGRESQL_USERNAME=${POSTGRESQL_USERNAME}
+      - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
+      - POSTGRESQL_DATABASE=${POSTGRESQL_DATABASE}
+      - REPMGR_PASSWORD=${REPMGR_PASSWORD}
+      - REPMGR_PRIMARY_HOST=pg-0
+      - REPMGR_NODE_NAME=pg-1
+      - REPMGR_NODE_NETWORK_NAME=pg-1
+      - REPMGR_PARTNER_NODES=pg-0,pg-1,pg-2
+      - REPMGRD_ENABLED=yes
+    volumes:
+      - pgdata_pg1:/bitnami/postgresql
+    networks: [cluster_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRESQL_USERNAME} -d ${POSTGRESQL_DATABASE} -h localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # ======== STANDBY 2 (pg-2) ========
+  pg-2:
+    image: ${IMG_REPMGR}
+    container_name: pg-2
+    restart: unless-stopped
+    depends_on:
+      pg-0:
+        condition: service_healthy
+    environment:
+      - POSTGRESQL_POSTGRES_PASSWORD=${POSTGRESQL_POSTGRES_PASSWORD}
+      - POSTGRESQL_USERNAME=${POSTGRESQL_USERNAME}
+      - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
+      - POSTGRESQL_DATABASE=${POSTGRESQL_DATABASE}
+      - REPMGR_PASSWORD=${REPMGR_PASSWORD}
+      - REPMGR_PRIMARY_HOST=pg-0
+      - REPMGR_NODE_NAME=pg-2
+      - REPMGR_NODE_NETWORK_NAME=pg-2
+      - REPMGR_PARTNER_NODES=pg-0,pg-1,pg-2
+      - REPMGRD_ENABLED=yes
+    volumes:
+      - pgdata_pg2:/bitnami/postgresql
+    networks: [cluster_net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRESQL_USERNAME} -d ${POSTGRESQL_DATABASE} -h localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  # ======== PGPOOL (único endpoint para clientes) ========
+  pgpool:
+    image: ${IMG_PGPOOL}
+    container_name: pgpool
+    restart: unless-stopped
+    depends_on:
+      pg-0:
+        condition: service_healthy
+      pg-1:
+        condition: service_started
+      pg-2:
+        condition: service_started
+    environment:
+      - PGPOOL_BACKEND_NODES=0:pg-0:5432:1:1,1:pg-1:5432:1:1,2:pg-2:5432:1:1
+      - PGPOOL_BACKEND_APPLICATION_NAMES=pg-0,pg-1,pg-2
+      - PGPOOL_SR_CHECK_USER=${POSTGRESQL_USERNAME}
+      - PGPOOL_SR_CHECK_PASSWORD=${POSTGRESQL_PASSWORD}
+      - PGPOOL_POSTGRES_USERNAME=${POSTGRESQL_USERNAME}
+      - PGPOOL_POSTGRES_PASSWORD=${POSTGRESQL_PASSWORD}
+      - PGPOOL_ADMIN_USERNAME=pgpooladmin
+      - PGPOOL_ADMIN_PASSWORD=pgpooladmin123
+      - PGPOOL_ENABLE_LOAD_BALANCING=yes
+      - PGPOOL_HEALTH_CHECK_PERIOD=3    # Chequeos más frecuentes
+      - PGPOOL_HEALTH_CHECK_TIMEOUT=3   # Timeout más corto
+      - PGPOOL_HEALTH_CHECK_MAX_RETRIES=10  # Más reintentos
+      - PGPOOL_HEALTH_CHECK_RETRY_DELAY=2   # Retraso más corto
+      - PGPOOL_AUTO_FAILBACK=yes
+      - PGPOOL_FAILOVER_ON_BACKEND_ERROR=yes
+    ports:
+      - "${PGPOOL_PORT}:5432"
+    networks: [cluster_net]
+    
+  # ======== PGADMIN (UI web opcional) ========
+  pgadmin:
+    image: ${IMG_PGADMIN}
+    container_name: pgadmin
+    restart: unless-stopped
+    environment:
+      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL}
+      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD}
+    ports:
+      - "${PGADMIN_PORT}:80"
+    depends_on:
+      - pgpool
+    networks: [cluster_net]
+
+# ======== RED y VOLUMENES ========
+networks:
+  cluster_net:
+    driver: bridge
+    name: ${NETWORK_NAME}
+
+volumes:
+  pgdata_pg0:
+  pgdata_pg1:
+  pgdata_pg2:
