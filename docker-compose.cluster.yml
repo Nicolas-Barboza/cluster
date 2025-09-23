@@ -1,25 +1,25 @@
-version: '3.8'
+version: "3.9"
 
 services:
   # ======== PRIMARY (pg-0) ========
- pg-0:
+  pg-0:
     image: ${IMG_REPMGR}
     container_name: pg-0
     restart: unless-stopped
     environment:
-      - POSTGRESQL_POSTGRES_PASSWORD=${POSTGRESQL_POSTGRES_PASSWORD}
-      - POSTGRESQL_USERNAME=${POSTGRESQL_USERNAME}
-      - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
-      - POSTGRESQL_DATABASE=${POSTGRESQL_DATABASE}
-      - REPMGR_PASSWORD=${REPMGR_PASSWORD}
-      - REPMGR_PRIMARY_HOST=pg-0
-      - REPMGR_NODE_NAME=pg-0
-      - REPMGR_NODE_NETWORK_NAME=pg-0
-      - REPMGR_PARTNER_NODES=pg-0,pg-1,pg-2
-      - REPMGRD_ENABLED= "yes"
-      - REPMGRD_FAILOVER= "automatic"
-      - REPMGRD_PROMOTE_COMMAND= "repmgr standby promote -f /opt/bitnami/repmgr/repmgr.conf"
-      - REPMGRD_FOLLOW_COMMAND= "repmgr standby follow -f /opt/bitnami/repmgr/repmgr.conf"
+      POSTGRESQL_POSTGRES_PASSWORD: ${POSTGRESQL_POSTGRES_PASSWORD}
+      POSTGRESQL_USERNAME: ${POSTGRESQL_USERNAME}
+      POSTGRESQL_PASSWORD: ${POSTGRESQL_PASSWORD}
+      POSTGRESQL_DATABASE: ${POSTGRESQL_DATABASE}
+      REPMGR_PASSWORD: ${REPMGR_PASSWORD}
+      REPMGR_PRIMARY_HOST: pg-0
+      REPMGR_NODE_NAME: pg-0
+      REPMGR_NODE_NETWORK_NAME: pg-0
+      REPMGR_PARTNER_NODES: pg-0,pg-1,pg-2
+      REPMGRD_ENABLED: "yes"
+      REPMGRD_FAILOVER: "automatic"
+      REPMGRD_PROMOTE_COMMAND: "repmgr standby promote -f /opt/bitnami/repmgr/repmgr.conf"
+      REPMGRD_FOLLOW_COMMAND: "repmgr standby follow -f /opt/bitnami/repmgr/repmgr.conf"
     volumes:
       - pgdata_pg0:/bitnami/postgresql
     networks: [cluster_net]
@@ -29,8 +29,8 @@ services:
       timeout: 5s
       retries: 12
 
-  # ======== STANDBY 1 (pg-1) ======== # 
- pg-1:
+  # ======== STANDBY (pg-1) ========
+  pg-1:
     image: ${IMG_REPMGR}
     container_name: pg-1
     restart: unless-stopped
@@ -38,19 +38,19 @@ services:
       pg-0:
         condition: service_healthy
     environment:
-      - POSTGRESQL_POSTGRES_PASSWORD=${POSTGRESQL_POSTGRES_PASSWORD}
-      - POSTGRESQL_USERNAME=${POSTGRESQL_USERNAME}
-      - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
-      - POSTGRESQL_DATABASE=${POSTGRESQL_DATABASE}
-      - REPMGR_PASSWORD=${REPMGR_PASSWORD}
-      - REPMGR_PRIMARY_HOST=pg-0
-      - REPMGR_NODE_NAME=pg-1
-      - REPMGR_NODE_NETWORK_NAME=pg-1
-      - REPMGR_PARTNER_NODES=pg-0,pg-1,pg-2
-      - REPMGRD_ENABLED= "yes"
-      - REPMGRD_FAILOVER= "automatic"
-      - REPMGRD_PROMOTE_COMMAND= "repmgr standby promote -f /opt/bitnami/repmgr/repmgr.conf"
-      - REPMGRD_FOLLOW_COMMAND= "repmgr standby follow -f /opt/bitnami/repmgr/repmgr.conf"
+      POSTGRESQL_POSTGRES_PASSWORD: ${POSTGRESQL_POSTGRES_PASSWORD}
+      POSTGRESQL_USERNAME: ${POSTGRESQL_USERNAME}
+      POSTGRESQL_PASSWORD: ${POSTGRESQL_PASSWORD}
+      POSTGRESQL_DATABASE: ${POSTGRESQL_DATABASE}
+      REPMGR_PASSWORD: ${REPMGR_PASSWORD}
+      REPMGR_PRIMARY_HOST: pg-0
+      REPMGR_NODE_NAME: pg-1
+      REPMGR_NODE_NETWORK_NAME: pg-1
+      REPMGR_PARTNER_NODES: pg-0,pg-1,pg-2
+      REPMGRD_ENABLED: "yes"
+      REPMGRD_FAILOVER: "automatic"
+      REPMGRD_PROMOTE_COMMAND: "repmgr standby promote -f /opt/bitnami/repmgr/repmgr.conf"
+      REPMGRD_FOLLOW_COMMAND: "repmgr standby follow -f /opt/bitnami/repmgr/repmgr.conf"
     volumes:
       - pgdata_pg1:/bitnami/postgresql
     networks: [cluster_net]
@@ -60,8 +60,8 @@ services:
       timeout: 5s
       retries: 12
 
-  # ======== STANDBY 2 (pg-2) ========
- pg-2:
+  # ======== STANDBY (pg-2) ========
+  pg-2:
     image: ${IMG_REPMGR}
     container_name: pg-2
     restart: unless-stopped
@@ -69,19 +69,19 @@ services:
       pg-0:
         condition: service_healthy
     environment:
-      - POSTGRESQL_POSTGRES_PASSWORD=${POSTGRESQL_POSTGRES_PASSWORD}
-      - POSTGRESQL_USERNAME=${POSTGRESQL_USERNAME}
-      - POSTGRESQL_PASSWORD=${POSTGRESQL_PASSWORD}
-      - POSTGRESQL_DATABASE=${POSTGRESQL_DATABASE}
-      - REPMGR_PASSWORD=${REPMGR_PASSWORD}
-      - REPMGR_PRIMARY_HOST=pg-0
-      - REPMGR_NODE_NAME=pg-2
-      - REPMGR_NODE_NETWORK_NAME=pg-2
-      - REPMGR_PARTNER_NODES=pg-0,pg-1,pg-2
-      - REPMGRD_ENABLED= "yes"
-      - REPMGRD_FAILOVER= "automatic"
-      - REPMGRD_PROMOTE_COMMAND= "repmgr standby promote -f /opt/bitnami/repmgr/repmgr.conf"
-      - REPMGRD_FOLLOW_COMMAND= "repmgr standby follow -f /opt/bitnami/repmgr/repmgr.conf"
+      POSTGRESQL_POSTGRES_PASSWORD: ${POSTGRESQL_POSTGRES_PASSWORD}
+      POSTGRESQL_USERNAME: ${POSTGRESQL_USERNAME}
+      POSTGRESQL_PASSWORD: ${POSTGRESQL_PASSWORD}
+      POSTGRESQL_DATABASE: ${POSTGRESQL_DATABASE}
+      REPMGR_PASSWORD: ${REPMGR_PASSWORD}
+      REPMGR_PRIMARY_HOST: pg-0
+      REPMGR_NODE_NAME: pg-2
+      REPMGR_NODE_NETWORK_NAME: pg-2
+      REPMGR_PARTNER_NODES: pg-0,pg-1,pg-2
+      REPMGRD_ENABLED: "yes"
+      REPMGRD_FAILOVER: "automatic"
+      REPMGRD_PROMOTE_COMMAND: "repmgr standby promote -f /opt/bitnami/repmgr/repmgr.conf"
+      REPMGRD_FOLLOW_COMMAND: "repmgr standby follow -f /opt/bitnami/repmgr/repmgr.conf"
     volumes:
       - pgdata_pg2:/bitnami/postgresql
     networks: [cluster_net]
@@ -92,7 +92,7 @@ services:
       retries: 12
 
   # ======== PGPOOL ========
- pgpool:
+  pgpool:
     image: ${IMG_PGPOOL}
     container_name: pgpool
     restart: unless-stopped
@@ -102,7 +102,7 @@ services:
       pg-1:
         condition: service_started
       pg-2:
-        condition: service_started  
+        condition: service_started
     environment:
       PGPOOL_BACKEND_NODES: "0:pg-0:5432:1:1,1:pg-1:5432:1:1,2:pg-2:5432:1:1"
       PGPOOL_BACKEND_APPLICATION_NAMES: pg-0,pg-1,pg-2
@@ -122,55 +122,73 @@ services:
       - "${PGPOOL_PORT}:5432"
     networks: [cluster_net]
 
-  # ======== PGADMIN (gestión visual) ========
- pgadmin:
+  # ======== PGADMIN ========
+  pgadmin:
     image: ${IMG_PGADMIN}
     container_name: pgadmin
     restart: unless-stopped
     environment:
-      - PGADMIN_DEFAULT_EMAIL=${PGADMIN_EMAIL}
-      - PGADMIN_DEFAULT_PASSWORD=${PGADMIN_PASSWORD}
+      PGADMIN_DEFAULT_EMAIL: ${PGADMIN_EMAIL}
+      PGADMIN_DEFAULT_PASSWORD: ${PGADMIN_PASSWORD}
     ports:
       - "${PGADMIN_PORT}:80"
+    depends_on:
+      - pgpool
     networks: [cluster_net]
 
   # ======== POSTGRES EXPORTERS ========
- pg-exporter-0:
+  pg-exporter-0:
     image: prometheuscommunity/postgres-exporter:v0.12.0
     container_name: pg-exporter-0
     restart: unless-stopped
     environment:
       DATA_SOURCE_NAME: "postgresql://${POSTGRESQL_USERNAME}:${POSTGRESQL_PASSWORD}@pg-0:5432/${POSTGRESQL_DATABASE}?sslmode=disable"
     networks: [cluster_net]
- pg-exporter-1:
+    depends_on:
+      - pg-0
+
+  pg-exporter-1:
     image: prometheuscommunity/postgres-exporter:v0.12.0
     container_name: pg-exporter-1
     restart: unless-stopped
     environment:
+      # ojo: ${POSTGQL_DATABASE} estaba mal escrito; corregido a ${POSTGRESQL_DATABASE}
       DATA_SOURCE_NAME: "postgresql://${POSTGRESQL_USERNAME}:${POSTGRESQL_PASSWORD}@pg-1:5432/${POSTGRESQL_DATABASE}?sslmode=disable"
     networks: [cluster_net]
- pg-exporter-2:
+    depends_on:
+      - pg-1
+
+  pg-exporter-2:
     image: prometheuscommunity/postgres-exporter:v0.12.0
     container_name: pg-exporter-2
     restart: unless-stopped
     environment:
       DATA_SOURCE_NAME: "postgresql://${POSTGRESQL_USERNAME}:${POSTGRESQL_PASSWORD}@pg-2:5432/${POSTGRESQL_DATABASE}?sslmode=disable"
     networks: [cluster_net]
+    depends_on:
+      - pg-2
 
-   # ======== PROMETHEUS ========
- prometheus:
+  # ======== PROMETHEUS ========
+  prometheus:
     image: prom/prometheus:v2.47.0
     container_name: prometheus
     restart: unless-stopped
     volumes:
-      - ./prometheus/:/etc/prometheus/
-    command: --config.file=/etc/prometheus/prometheus.yml --web.listen-address=":9090"
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --web.listen-address=:9090
     ports:
       - "9090:9090"
     networks: [cluster_net]
+    depends_on:
+      - pg-exporter-0
+      - pg-exporter-1
+      - pg-exporter-2
 
-   # ======== GRAFANA ========
- grafana:
+
+  # ======== GRAFANA ========
+  grafana:
     image: grafana/grafana:10.1.5
     container_name: grafana
     restart: unless-stopped
@@ -182,15 +200,18 @@ services:
     ports:
       - "3000:3000"
     networks: [cluster_net]
+    depends_on:
+      - prometheus
 
-
- networks:
+# ======== RED y VOLUMENES ========
+networks:
   cluster_net:
     driver: bridge
     name: ${NETWORK_NAME}
 
-  volumes:
-    pgdata_pg0:
-    pgdata_pg1:
-    pgdata_pg2:
-    grafana-storage:
+volumes:
+  pgdata_pg0:
+  pgdata_pg1:
+  pgdata_pg2:
+  grafana-storage:
+
